@@ -16,6 +16,6 @@
   },
   "dependencies": {
     "@agen-007/shared": "0.1.0",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   }
 }

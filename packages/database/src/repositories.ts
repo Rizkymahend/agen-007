@@ -55,3 +55,15 @@ export interface Repositories extends XRepositories {
 export class DuplicateError extends Error {
   override name = 'DuplicateError';
 }
+
+/**
+ * Narrow, per-module views of the repository bundle. New modules (wallet, accounting) should
+ * depend on the slice they need instead of the whole `Repositories` object.
+ */
+export type SettingsRepository = Repositories['settings'];
+export type WalletRegistryRepository = Repositories['wallets'];
+export type LogRepository = Repositories['logs'];
+export type TransactionRepository = Repositories['transactions'];
+export type ScannerRepository = XRepositories['scanner'];
+export type XDataRepository = XRepositories['x'];
+export type CandidateRepository = XRepositories['candidates'];

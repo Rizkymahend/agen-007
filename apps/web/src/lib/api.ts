@@ -46,157 +46,27 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const send = <T>(path: string, method: string, payload?: unknown) =>
   api<T>(path, { method, body: payload === undefined ? undefined : JSON.stringify(payload) });
 
-export type ServiceState = 'up' | 'down' | 'disabled';
+// Shared API shapes come from @agen-007/shared so web and server cannot drift apart.
+// `export type` is erased at build time: nothing from shared (pino, zod) reaches the bundle.
+export type {
+  AgentSettings,
+  AgentStatus,
+  CandidateDetail,
+  CandidateSummary,
+  HealthReport,
+  LogEntry,
+  RiskIndicator,
+  RiskLevel,
+  ScanSessionRecord as ScanSession,
+  ScannerFilters,
+  ScannerStatus,
+  ServiceState,
+  TransactionRecord,
+  WalletEntry,
+  XSourceRecord as XSource,
+} from '@agen-007/shared';
 
-export interface HealthReport {
-  status: 'ok' | 'degraded';
-  uptimeSeconds: number;
-  checks: Record<string, ServiceState>;
-}
-
-export interface AgentStatus {
-  state: 'running' | 'paused' | 'offline' | 'unknown';
-  enabled: boolean;
-  lastHeartbeatAt: string | null;
-  workerVersion: string | null;
-}
-
-export interface AgentSettings {
-  agentEnabled: boolean;
-  pollIntervalSeconds: number;
-  maxGasGwei: number | null;
-  notes: string;
-}
-
-export interface WalletEntry {
-  id: string;
-  label: string;
-  address: string;
-  watchOnly: boolean;
-  createdAt: string;
-}
-
-export interface LogEntry {
-  id: string;
-  level: string;
-  source: string;
-  message: string;
-  createdAt: string;
-}
-
-export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
-
-export interface CandidateSummary {
-  id: string;
-  projectName: string | null;
-  tokenAddress: string | null;
-  score: number;
-  riskLevel: RiskLevel;
-  recommendation: 'review' | 'watch' | 'ignore';
-  status: 'new' | 'reviewing' | 'accepted' | 'rejected';
-  accountUsername: string;
-  accountFollowers: number | null;
-  postExcerpt: string;
-  provider: string;
-  createdAt: string;
-}
-
-export interface RiskIndicator {
-  code: string;
-  severity: 'info' | 'warn' | 'high';
-  detail: string;
-}
-
-export interface CandidateDetail extends CandidateSummary {
-  analysis: {
-    analyzerVersion: string;
-    dimensions: Record<string, number>;
-    indicators: RiskIndicator[];
-    actionable: false;
-  };
-  account: {
-    username: string;
-    displayName: string;
-    description: string;
-    followers: number | null;
-    following: number | null;
-    postCount: number | null;
-    accountCreatedAt: string | null;
-    verified: boolean | null;
-    profileUrl: string;
-    duplicateOfId: string | null;
-  };
-  post: {
-    text: string;
-    lang: string;
-    postedAt: string;
-    url: string;
-    metrics: Record<string, number | null> | null;
-    duplicateOfId: string | null;
-  };
-  source: { provider: string; providerKind: string; fetchedAt: string; url: string };
-  reviews: Array<{ id: string; decision: string; note: string; createdAt: string }>;
-}
-
-export interface ScanSession {
-  id: string;
-  status: 'running' | 'completed' | 'partial' | 'failed' | 'skipped';
-  provider: string | null;
-  trigger: string;
-  startedAt: string;
-  finishedAt: string | null;
-  postsFetched: number;
-  newPosts: number;
-  duplicatePosts: number;
-  accountsSeen: number;
-  candidatesCreated: number;
-  error: string | null;
-}
-
-export interface XSource {
-  id: string;
-  name: string;
-  kind: 'official' | 'third_party';
-  status: string;
-  lastError: string | null;
-  lastCheckedAt: string | null;
-  rateLimitResetAt: string | null;
-  requestsOk: number;
-  requestsFailed: number;
-}
-
-export interface ScannerStatus {
-  state: 'scanning' | 'idle' | 'disabled' | 'no_provider' | 'offline';
-  lastScan: ScanSession | null;
-  nextScanAt: string | null;
-  totalCandidates: number;
-  providers: XSource[];
-}
-
-export interface ScannerFilters {
-  scannerEnabled: boolean;
-  keywords: string[];
-  excludedKeywords: string[];
-  monitoredAccounts: string[];
-  excludedAccounts: string[];
-  languages: string[];
-  minFollowers: number | null;
-  maxFollowers: number | null;
-  minAccountAgeDays: number | null;
-  minPosts: number | null;
-  scanIntervalSeconds: number;
-  dedupeEnabled: boolean;
-}
-
-export interface TransactionRecord {
-  id: string;
-  hash: string;
-  kind: string;
-  status: string;
-  walletAddress: string;
-  createdAt: string;
-}
-
+// Web-only response shapes (composed in API routes, not shared domain types).
 export interface Integrations {
   rpc: { configured: boolean; chainId: number | null };
   montra: { configured: boolean; factoryAddress: string | null };

@@ -39,8 +39,8 @@ export function Monitor() {
               <dd>
                 <StatusDot state={status.data.state} />
               </dd>
-              <dt>Diaktifkan</dt>
-              <dd>{status.data.enabled ? 'Ya' : 'Tidak'}</dd>
+              <dt>Agen eksekusi</dt>
+              <dd>{status.data.enabled ? 'Aktif' : 'Nonaktif (belum ada modul eksekusi)'}</dd>
               <dt>Heartbeat terakhir</dt>
               <dd>{formatDate(status.data.lastHeartbeatAt)}</dd>
               <dt>Versi worker</dt>

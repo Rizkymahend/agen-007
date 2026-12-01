@@ -23,9 +23,6 @@
     },
     {
       "path": "../../packages/x-connectors"
-    },
-    {
-      "path": "../../packages/analyzer"
     }
   ]
 }

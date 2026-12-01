@@ -47,8 +47,12 @@ export function Settings() {
                 checked={form.agentEnabled}
                 onChange={(e) => update({ agentEnabled: e.target.checked })}
               />
-              <span>Aktifkan agen</span>
+              <span>Aktifkan agen eksekusi</span>
             </label>
+            <p className="muted small">
+              Untuk modul eksekusi di fase berikutnya (belum ada transaksi apa pun). Tidak
+              memengaruhi Pemindai X — pemindai diatur sendiri di halaman Pemindai X.
+            </p>
             <label className="field">
               <span>Interval polling (detik, 5–3600)</span>
               <input

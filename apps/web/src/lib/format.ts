@@ -26,7 +26,8 @@ export const STATE_LABEL: Record<string, string> = {
   down: 'Mati',
   disabled: 'Nonaktif',
   running: 'Berjalan',
-  paused: 'Dijeda',
+  // Worker alive but the (future) execution agent is switched off; the X scanner may still run.
+  paused: 'Aktif, eksekusi nonaktif',
   offline: 'Offline',
   unknown: 'Tidak diketahui',
   scanning: 'Memindai',

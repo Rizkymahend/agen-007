@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { io } from 'socket.io-client';
+import { io, type Socket } from 'socket.io-client';
 import { api } from './api';
 
 interface Resource<T> {
@@ -36,16 +36,41 @@ export function useResource<T>(path: string): Resource<T> {
   return { data, error, loading, reload };
 }
 
+// One Socket.IO connection shared by every subscriber, reference-counted so it closes
+// when the last component using it unmounts (previously each hook opened its own).
+let sharedSocket: Socket | null = null;
+let subscribers = 0;
+
+function acquireSocket(): Socket {
+  sharedSocket ??= io({ withCredentials: true, reconnectionDelayMax: 10_000 });
+  subscribers += 1;
+  return sharedSocket;
+}
+
+function releaseSocket(): void {
+  subscribers -= 1;
+  if (subscribers === 0 && sharedSocket) {
+    sharedSocket.disconnect();
+    sharedSocket = null;
+  }
+}
+
 /** Subscribes to one Socket.IO event for the lifetime of the component. */
 export function useSocketEvent<T>(event: string, onEvent: (payload: T) => void): boolean {
   const [connected, setConnected] = useState(false);
   useEffect(() => {
-    const socket = io({ withCredentials: true, reconnectionDelayMax: 10_000 });
-    socket.on('connect', () => setConnected(true));
-    socket.on('disconnect', () => setConnected(false));
+    const socket = acquireSocket();
+    const onConnect = () => setConnected(true);
+    const onDisconnect = () => setConnected(false);
+    setConnected(socket.connected);
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
     socket.on(event, onEvent);
     return () => {
-      socket.disconnect();
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      socket.off(event, onEvent);
+      releaseSocket();
     };
   }, [event, onEvent]);
   return connected;
