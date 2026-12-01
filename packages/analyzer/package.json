@@ -1,0 +1,21 @@
+{
+  "name": "@agen-007/analyzer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@agen-007/shared": "0.1.0",
+    "@agen-007/x-connectors": "0.1.0"
+  }
+}

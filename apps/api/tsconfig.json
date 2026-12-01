@@ -1,0 +1,31 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../packages/shared"
+    },
+    {
+      "path": "../../packages/config"
+    },
+    {
+      "path": "../../packages/database"
+    },
+    {
+      "path": "../../packages/blockchain"
+    },
+    {
+      "path": "../../packages/montra"
+    },
+    {
+      "path": "../../packages/x-connectors"
+    },
+    {
+      "path": "../../packages/analyzer"
+    }
+  ]
+}

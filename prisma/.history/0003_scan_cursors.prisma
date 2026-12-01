@@ -1,0 +1,271 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LogLevel {
+  debug
+  info
+  warn
+  error
+}
+
+enum CandidateStatus {
+  new
+  reviewing
+  accepted
+  rejected
+}
+
+enum XProviderKind {
+  official
+  third_party
+}
+
+enum ProviderStatus {
+  up
+  degraded
+  down
+  rate_limited
+  disabled
+}
+
+enum ScanStatus {
+  running
+  completed
+  partial
+  failed
+  skipped
+}
+
+enum RiskLevel {
+  low
+  medium
+  high
+  critical
+}
+
+enum ReviewDecision {
+  reviewing
+  accepted
+  rejected
+}
+
+enum TxStatus {
+  pending
+  confirmed
+  failed
+}
+
+/// Single-row table (id = 1) holding agent settings.
+model AgentSettings {
+  id                  Int      @id @default(1)
+  agentEnabled        Boolean  @default(false)
+  pollIntervalSeconds Int      @default(30)
+  maxGasGwei          Float?
+  notes               String   @default("")
+  updatedAt           DateTime @updatedAt
+}
+
+/// Watch-only wallet registry. Private keys are never stored here.
+model Wallet {
+  id        String   @id @default(uuid())
+  label     String
+  address   String   @unique
+  watchOnly Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model LogEntry {
+  id        String   @id @default(uuid())
+  level     LogLevel
+  source    String
+  message   String
+  context   Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([level, createdAt])
+}
+
+model Transaction {
+  id            String   @id @default(uuid())
+  hash          String   @unique
+  chainId       Int
+  kind          String
+  status        TxStatus @default(pending)
+  walletAddress String
+  blockNumber   Int?
+  createdAt     DateTime @default(now())
+
+  @@index([walletAddress, createdAt])
+}
+
+/// Registered X data providers and their live health.
+model XSource {
+  id               String         @id @default(uuid())
+  name             String         @unique
+  kind             XProviderKind
+  status           ProviderStatus @default(disabled)
+  lastError        String?
+  lastCheckedAt    DateTime?
+  rateLimitResetAt DateTime?
+  requestsOk       Int            @default(0)
+  requestsFailed   Int            @default(0)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  accounts         XAccount[]
+  posts            XPost[]
+  candidates       Candidate[]
+
+  @@map("x_sources")
+}
+
+model XAccount {
+  id               String      @id @default(uuid())
+  xUserId          String      @unique
+  username         String
+  displayName      String
+  description      String      @default("")
+  followers        Int?
+  following        Int?
+  postCount        Int?
+  accountCreatedAt DateTime?
+  verified         Boolean?
+  profileUrl       String
+  sourceId         String
+  source           XSource     @relation(fields: [sourceId], references: [id])
+  /// Set when this account looks like a duplicate/impersonation of another one.
+  duplicateOfId    String?
+  firstSeenAt      DateTime    @default(now())
+  lastSeenAt       DateTime    @default(now())
+  posts            XPost[]
+  candidates       Candidate[]
+
+  @@index([username])
+  @@index([displayName])
+  @@map("x_accounts")
+}
+
+model XPost {
+  id            String       @id @default(uuid())
+  xPostId       String       @unique
+  accountId     String
+  account       XAccount     @relation(fields: [accountId], references: [id])
+  text          String
+  lang          String
+  postedAt      DateTime
+  likes         Int?
+  reposts       Int?
+  replies       Int?
+  quotes        Int?
+  views         Int?
+  url           String
+  contentHash   String
+  /// Earlier post with identical normalized content, if any.
+  duplicateOfId String?
+  sourceId      String
+  source        XSource      @relation(fields: [sourceId], references: [id])
+  scanSessionId String?
+  scanSession   ScanSession? @relation(fields: [scanSessionId], references: [id])
+  fetchedAt     DateTime     @default(now())
+  candidates    Candidate[]
+
+  @@index([contentHash])
+  @@index([postedAt])
+  @@map("x_posts")
+}
+
+model Candidate {
+  id             String            @id @default(uuid())
+  postId         String            @unique
+  post           XPost             @relation(fields: [postId], references: [id])
+  accountId      String
+  account        XAccount          @relation(fields: [accountId], references: [id])
+  sourceId       String
+  source         XSource           @relation(fields: [sourceId], references: [id])
+  scanSessionId  String?
+  scanSession    ScanSession?      @relation(fields: [scanSessionId], references: [id])
+  projectName    String?
+  tokenAddress   String?
+  score          Float
+  riskLevel      RiskLevel
+  recommendation String
+  /// Full structured analyzer output. Informational only - never triggers transactions.
+  analysis       Json
+  status         CandidateStatus   @default(new)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  reviews        CandidateReview[]
+
+  @@index([status, createdAt])
+  @@index([score])
+  @@index([riskLevel])
+  @@map("candidates")
+}
+
+model CandidateReview {
+  id          String         @id @default(uuid())
+  candidateId String
+  candidate   Candidate      @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  decision    ReviewDecision
+  note        String         @default("")
+  createdAt   DateTime       @default(now())
+
+  @@index([candidateId, createdAt])
+  @@map("candidate_reviews")
+}
+
+model ScanSession {
+  id                String      @id @default(uuid())
+  status            ScanStatus  @default(running)
+  provider          String?
+  trigger           String      @default("schedule")
+  startedAt         DateTime    @default(now())
+  finishedAt        DateTime?
+  postsFetched      Int         @default(0)
+  newPosts          Int         @default(0)
+  duplicatePosts    Int         @default(0)
+  accountsSeen      Int         @default(0)
+  candidatesCreated Int         @default(0)
+  error             String?
+  posts             XPost[]
+  candidates        Candidate[]
+
+  @@index([startedAt])
+  @@map("scan_sessions")
+}
+
+/// Single-row (id = 1) user-defined scanner filters.
+model ScannerFilters {
+  id                  Int      @id @default(1)
+  scannerEnabled      Boolean  @default(false)
+  keywords            String[]
+  excludedKeywords    String[]
+  monitoredAccounts   String[]
+  excludedAccounts    String[]
+  languages           String[]
+  minFollowers        Int?
+  maxFollowers        Int?
+  minAccountAgeDays   Int?
+  minPosts            Int?
+  scanIntervalSeconds Int      @default(900)
+  dedupeEnabled       Boolean  @default(true)
+  updatedAt           DateTime @updatedAt
+
+  @@map("scanner_filters")
+}
+
+/// Last seen post id per search query / account timeline, so scans only fetch newer posts.
+model ScanCursor {
+  key       String   @id
+  sinceId   String
+  updatedAt DateTime @updatedAt
+
+  @@map("scan_cursors")
+}

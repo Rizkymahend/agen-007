@@ -1,0 +1,35 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Secrets and key material - never commit
+secrets/
+keystore/
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa*
+*.secret
+
+# Local databases, dumps and backups
+backups/
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+pgdata/
+redisdata/
+
+# Tool caches
+.vite/
+.cache/
+tmp/

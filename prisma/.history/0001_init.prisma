@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LogLevel {
+  debug
+  info
+  warn
+  error
+}
+
+enum CandidateStatus {
+  new
+  reviewing
+  accepted
+  rejected
+}
+
+enum TxStatus {
+  pending
+  confirmed
+  failed
+}
+
+/// Single-row table (id = 1) holding agent settings.
+model AgentSettings {
+  id                  Int      @id @default(1)
+  agentEnabled        Boolean  @default(false)
+  pollIntervalSeconds Int      @default(30)
+  maxGasGwei          Float?
+  notes               String   @default("")
+  updatedAt           DateTime @updatedAt
+}
+
+/// Watch-only wallet registry. Private keys are never stored here.
+model Wallet {
+  id        String   @id @default(uuid())
+  label     String
+  address   String   @unique
+  watchOnly Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model LogEntry {
+  id        String   @id @default(uuid())
+  level     LogLevel
+  source    String
+  message   String
+  context   Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([level, createdAt])
+}
+
+model Candidate {
+  id           String          @id @default(uuid())
+  tokenAddress String
+  symbol       String?
+  source       String
+  status       CandidateStatus @default(new)
+  score        Float?
+  createdAt    DateTime        @default(now())
+
+  @@unique([tokenAddress, source])
+  @@index([status, createdAt])
+}
+
+model Transaction {
+  id            String   @id @default(uuid())
+  hash          String   @unique
+  chainId       Int
+  kind          String
+  status        TxStatus @default(pending)
+  walletAddress String
+  blockNumber   Int?
+  createdAt     DateTime @default(now())
+
+  @@index([walletAddress, createdAt])
+}

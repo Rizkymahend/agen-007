@@ -1,0 +1,22 @@
+{
+  "name": "@agen-007/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/main.js",
+  "scripts": {
+    "build": "tsc -b",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@agen-007/config": "0.1.0",
+    "@agen-007/database": "0.1.0",
+    "@agen-007/shared": "0.1.0",
+    "bullmq": "^5.34.0",
+    "ioredis": "^5.4.2",
+    "@agen-007/x-connectors": "0.1.0",
+    "@agen-007/analyzer": "0.1.0",
+    "zod": "^3.24.1"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@agen-007/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/main.js",
+  "scripts": {
+    "build": "tsc -b",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@agen-007/blockchain": "0.1.0",
+    "@agen-007/config": "0.1.0",
+    "@agen-007/database": "0.1.0",
+    "@agen-007/montra": "0.1.0",
+    "@agen-007/shared": "0.1.0",
+    "@agen-007/x-connectors": "0.1.0",
+    "cookie": "^1.0.2",
+    "express": "^5.1.0",
+    "helmet": "^8.0.0",
+    "ioredis": "^5.4.2",
+    "socket.io": "^4.8.1",
+    "zod": "^3.24.1",
+    "@agen-007/analyzer": "0.1.0",
+    "bullmq": "^5.34.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0"
+  }
+}
