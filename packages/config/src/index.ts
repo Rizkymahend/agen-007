@@ -43,6 +43,8 @@ const envSchema = z.object({
   CHAIN_ID: optionalString,
   MONTRA_FACTORY_ADDRESS: optionalString,
   X_BEARER_TOKEN: optionalString,
+  X_API_KEY: optionalString,
+  X_API_SECRET: optionalString,
   X_API_BASE_URL: z.string().url().default('https://api.x.com/2'),
   X_PROVIDER_NAME: z
     .string()
@@ -65,6 +67,8 @@ export interface AppConfig {
   montra: { factoryAddress: string | null };
   x: {
     bearerToken: string | null;
+    apiKey: string | null;
+    apiSecret: string | null;
     apiBaseUrl: string;
     thirdParty: { name: string; baseUrl: string | null; apiKey: string | null };
   };
@@ -113,6 +117,8 @@ export function loadConfig(env: NodeJS.ProcessEnv): Readonly<AppConfig> {
     montra: { factoryAddress: e.MONTRA_FACTORY_ADDRESS },
     x: {
       bearerToken: e.X_BEARER_TOKEN,
+      apiKey: e.X_API_KEY,
+      apiSecret: e.X_API_SECRET,
       apiBaseUrl: e.X_API_BASE_URL,
       thirdParty: {
         name: e.X_PROVIDER_NAME,

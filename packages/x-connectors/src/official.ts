@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import type { XPostData, XProfile } from '@agen-007/shared';
 import { normalizeTimestamp, resolveLanguage } from './normalize.js';
+import type { BearerSource } from './app-auth.js';
 import {
+  AuthError,
   ProviderError,
   requestJson,
   type FetchFn,
@@ -107,8 +109,9 @@ export class OfficialXProvider implements XProvider {
   readonly name = 'x-api-v2';
   readonly kind = 'official' as const;
 
+  /** `auth` is a fixed bearer token or a source that obtains one (app-only key + secret). */
   constructor(
-    private readonly bearerToken: string,
+    private readonly auth: string | BearerSource,
     private readonly baseUrl = 'https://api.x.com/2',
     private readonly fetchFn: FetchFn = fetch,
   ) {}
@@ -155,10 +158,23 @@ export class OfficialXProvider implements XProvider {
     return this.fetchList(`/users/${encodeURIComponent(xUserId)}/tweets?${params}`);
   }
 
-  private get(path: string) {
-    return requestJson(this.name, this.fetchFn, `${this.baseUrl}${path}`, {
-      authorization: `Bearer ${this.bearerToken}`,
-    });
+  private async get(path: string) {
+    const token = typeof this.auth === 'string' ? this.auth : await this.auth();
+    try {
+      return await requestJson(this.name, this.fetchFn, `${this.baseUrl}${path}`, {
+        authorization: `Bearer ${token}`,
+      });
+    } catch (error) {
+      // A rejected derived token is dropped so the next call exchanges the key again.
+      if (
+        error instanceof AuthError &&
+        typeof this.auth !== 'string' &&
+        'invalidate' in this.auth
+      ) {
+        (this.auth as { invalidate(): void }).invalidate();
+      }
+      throw error;
+    }
   }
 
   private async fetchList(path: string): Promise<ProviderBatch> {

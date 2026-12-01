@@ -43,7 +43,8 @@
     "test:integration": "npm run build && node scripts/test-integration.mjs",
     "db:status": "docker compose ps && prisma migrate status",
     "db:verify": "node scripts/db-verify.mjs",
-    "db:migration:new": "node scripts/db-new-migration.mjs"
+    "db:migration:new": "node scripts/db-new-migration.mjs",
+    "x:check": "npm run build:packages && node scripts/x-check.mjs"
   },
   "prisma": {
     "schema": "prisma/schema.prisma"
