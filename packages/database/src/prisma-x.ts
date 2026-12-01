@@ -7,7 +7,8 @@ import {
   type XAccountRecord,
   type XPostRecord,
 } from '@agen-007/shared';
-import { EXCERPT_LENGTH, dedupePrefix, type XRepositories } from './x-repositories.js';
+import { dedupePrefix, dedupePrefixPattern } from '@agen-007/shared';
+import { EXCERPT_LENGTH, type XRepositories } from './x-repositories.js';
 
 const FILTERS_ID = 1;
 const DEDUPE_SHORTLIST_LIMIT = 200;
@@ -207,12 +208,12 @@ export function createPrismaXRepositories(prisma: PrismaClient): XRepositories {
         await prisma.xAccount.update({ where: { id: accountId }, data: { duplicateOfId } });
       },
       async findDedupeCandidates(profile) {
-        // Same rule as the in-memory repo: equal display name, or the same 4-letter prefix
-        // once separators/digits are ignored. The regex is parameterized (no injection);
-        // usernames are [A-Za-z0-9_] so the prefix only contains letters.
+        // Same rule as the in-memory repo: equal display name, or the same canonical 4-char
+        // handle prefix (separators ignored, look-alike digits mapped). The regex is a bound
+        // parameter built from [a-z0-9] only, so it cannot inject SQL.
         const prefix = dedupePrefix(profile.username);
         const name = profile.displayName.toLowerCase();
-        const pattern = prefix ? `^[_.0-9-]*${[...prefix].join('[_.0-9-]*')}` : '$^';
+        const pattern = prefix ? dedupePrefixPattern(prefix) : '$^';
         const matches = await prisma.$queryRaw<Array<{ id: string }>>`
           SELECT id FROM x_accounts
           WHERE "xUserId" <> ${profile.xUserId}

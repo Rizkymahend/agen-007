@@ -1,4 +1,9 @@
-# Local-only services. Ports are bound to 127.0.0.1 so nothing is reachable from the LAN.
+# Local-only services for Agen 007.
+# - Ports bind to 127.0.0.1 only: nothing is reachable from the LAN or the internet.
+# - Credentials come from .env (never committed); startup fails if they are missing.
+# - Named volumes keep data across `docker compose down` (only `down -v` deletes them).
+name: agen-007
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -16,10 +21,24 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+      start_period: 10s
+    stop_grace_period: 30s
+
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    # AOF persistence keeps queued/scheduled scan jobs across restarts.
+    # noeviction is required by BullMQ (evicting keys would silently lose jobs).
+    command:
+      - redis-server
+      - --appendonly
+      - 'yes'
+      - --maxmemory-policy
+      - noeviction
+      - --requirepass
+      - ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
     ports:
       - '127.0.0.1:6379:6379'
     volumes:
@@ -29,6 +48,9 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+      start_period: 5s
+    stop_grace_period: 15s
+
 volumes:
   pgdata:
   redisdata:

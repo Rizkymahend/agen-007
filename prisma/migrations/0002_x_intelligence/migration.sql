@@ -13,9 +13,6 @@ CREATE TYPE "RiskLevel" AS ENUM ('low', 'medium', 'high', 'critical');
 -- CreateEnum
 CREATE TYPE "ReviewDecision" AS ENUM ('reviewing', 'accepted', 'rejected');
 
--- DropTable
-DROP TABLE "Candidate";
-
 -- CreateTable
 CREATE TABLE "x_sources" (
     "id" TEXT NOT NULL,

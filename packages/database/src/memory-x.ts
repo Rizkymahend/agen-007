@@ -12,7 +12,8 @@ import {
   type XPostRecord,
   type XSourceRecord,
 } from '@agen-007/shared';
-import { EXCERPT_LENGTH, dedupePrefix, type XRepositories } from './x-repositories.js';
+import { dedupePrefix } from '@agen-007/shared';
+import { EXCERPT_LENGTH, type XRepositories } from './x-repositories.js';
 
 interface CandidateRow {
   id: string;

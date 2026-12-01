@@ -39,7 +39,11 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "auth:hash": "node scripts/hash-password.mjs",
-    "env:check": "npm run build:packages && node scripts/check-env.mjs"
+    "env:check": "npm run build:packages && node scripts/check-env.mjs",
+    "db:backup": "node scripts/db-backup.mjs",
+    "db:migrate:status": "prisma migrate status",
+    "db:migrate:safe": "npm run db:backup && prisma migrate deploy",
+    "test:integration": "npm run build && node scripts/test-integration.mjs"
   },
   "prisma": {
     "schema": "prisma/schema.prisma"

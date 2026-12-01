@@ -19,6 +19,8 @@ export default defineConfig({
   },
   test: {
     include: ['tests/**/*.test.ts'],
+    // Integration tests need real Postgres/Redis: run them with npm run test:integration.
+    exclude: ['tests/integration/**', '**/node_modules/**'],
     environment: 'node',
     coverage: {
       provider: 'v8',

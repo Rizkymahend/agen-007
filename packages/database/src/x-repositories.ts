@@ -100,10 +100,3 @@ export interface XRepositories {
     countByToken(tokenAddress: string, excludeAccountId: string): Promise<number>;
   };
 }
-
-/** Prefix used to shortlist similar handles before fuzzy matching in code. */
-export const dedupePrefix = (username: string): string =>
-  username
-    .toLowerCase()
-    .replace(/[_.\-0-9]/g, '')
-    .slice(0, 4);

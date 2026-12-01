@@ -1,4 +1,6 @@
-import type { XProfile } from '@agen-007/shared';
+import { canonicalHandle, type XProfile } from '@agen-007/shared';
+
+export { canonicalHandle };
 
 const MIN_HANDLE_LENGTH_FOR_FUZZY = 5;
 const MAX_HANDLE_DISTANCE = 2;
@@ -17,17 +19,6 @@ export function levenshtein(a: string, b: string): number {
     prev = row;
   }
   return prev[b.length]!;
-}
-
-/** Strips separators and look-alike digits so `pr0ject_x` and `projectx` compare equal. */
-export function canonicalHandle(username: string): string {
-  return username
-    .toLowerCase()
-    .replace(/[_.-]/g, '')
-    .replace(/0/g, 'o')
-    .replace(/1/g, 'l')
-    .replace(/3/g, 'e')
-    .replace(/5/g, 's');
 }
 
 export const canonicalName = (name: string): string =>
