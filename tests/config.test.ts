@@ -5,7 +5,7 @@ import { baseEnv } from './helpers.js';
 describe('loadConfig', () => {
   it('defaults API and web hosts to 127.0.0.1', () => {
     const config = loadConfig(baseEnv());
-    expect(config.api).toEqual({ host: '127.0.0.1', port: 4100 });
+    expect(config.api).toEqual({ host: '127.0.0.1', port: 3001 });
     expect(config.web.host).toBe('127.0.0.1');
   });
 

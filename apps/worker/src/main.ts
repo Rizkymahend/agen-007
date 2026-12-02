@@ -3,7 +3,14 @@ import { Queue, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import { loadConfig, loadDotEnv } from '@agen-007/config';
 import { createPrismaRepositories } from '@agen-007/database';
-import { EVENTS, QUEUE_NAME, REDIS_KEYS, createLogger, type LogLevel } from '@agen-007/shared';
+import {
+  EVENTS,
+  QUEUE_NAME,
+  REDIS_KEYS,
+  createLogger,
+  watchStopFile,
+  type LogLevel,
+} from '@agen-007/shared';
 import { ProviderRegistry, createProviders } from '@agen-007/x-connectors';
 import { setupAi } from './ai/setup.js';
 import { createProcessor } from './jobs.js';
@@ -15,6 +22,8 @@ const WORKER_VERSION = '0.1.0';
 const HEARTBEAT_INTERVAL_MS = 10_000;
 const HEARTBEAT_TTL_SECONDS = 30;
 const SHUTDOWN_TIMEOUT_MS = 15_000;
+/** Directory where stop.ps1 drops graceful-stop markers (project root `.run`). */
+const RUN_DIR = process.env.AGEN007_RUN_DIR ?? '.run';
 const REDIS_MAX_BACKOFF_MS = 10_000;
 const SCHEDULE_SYNC_INTERVAL_MS = 30_000;
 const QUEUE_CLOSE_TIMEOUT_MS = 2_000;
@@ -170,6 +179,7 @@ async function main(): Promise<void> {
   // Registered before any awaited boot step so Ctrl+C during a slow boot still shuts down cleanly.
   process.on('SIGINT', () => void shutdown('SIGINT'));
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
+  watchStopFile(RUN_DIR, 'worker', () => void shutdown('stop-file'));
 
   healthServer.listen(config.worker.healthPort, '127.0.0.1', () => {
     logger.info({ port: config.worker.healthPort }, 'worker health endpoint listening');

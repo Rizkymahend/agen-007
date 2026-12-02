@@ -33,3 +33,7 @@ redisdata/
 .vite/
 .cache/
 tmp/
+
+# Local runtime state (start.ps1)
+.run/
+logs/

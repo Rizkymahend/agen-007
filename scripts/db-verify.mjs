@@ -17,6 +17,8 @@ const EXPECTED_TABLES = [
   'scan_sessions',
   'scanner_filters',
   'scan_cursors',
+  'ai_analyses',
+  'api_usage',
 ];
 
 const results = [];

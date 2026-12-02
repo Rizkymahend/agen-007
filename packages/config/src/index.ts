@@ -27,10 +27,10 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
   API_HOST: loopbackHost,
-  API_PORT: port(4100),
+  API_PORT: port(3001),
   WEB_HOST: loopbackHost,
   WEB_PORT: port(5173),
-  WORKER_HEALTH_PORT: port(4101),
+  WORKER_HEALTH_PORT: port(3002),
   DASHBOARD_PASSWORD_HASH: z
     .string()
     .regex(
