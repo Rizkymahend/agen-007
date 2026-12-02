@@ -15,6 +15,7 @@ export default defineConfig({
       '@agen-007/montra': pkg('montra'),
       '@agen-007/x-connectors': pkg('x-connectors'),
       '@agen-007/analyzer': pkg('analyzer'),
+      '@agen-007/ai': pkg('ai'),
     },
   },
   test: {

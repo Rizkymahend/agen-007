@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { PrismaClient } from '@prisma/client';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createPrismaRepositories, type Repositories } from '@agen-007/database';
@@ -24,18 +25,19 @@ afterAll(async () => {
 beforeEach(() => resetTestSchema(databaseUrl));
 
 describe('schema and migrations (real Postgres)', () => {
-  it('connects and has all three migrations applied, none failed', async () => {
+  it('connects and has every migration on disk applied, none failed', async () => {
     expect(await repos.ping()).toBe(true);
     const rows = await prisma.$queryRawUnsafe<
       Array<{ migration_name: string; finished_at: Date | null; rolled_back_at: Date | null }>
     >(
       `SELECT migration_name, finished_at, rolled_back_at FROM "${TEST_SCHEMA}"."_prisma_migrations" ORDER BY migration_name`,
     );
-    expect(rows.map((r) => r.migration_name)).toEqual([
-      '0001_init',
-      '0002_x_intelligence',
-      '0003_scan_cursors',
-    ]);
+    const onDisk = readdirSync('prisma/migrations', { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name)
+      .sort();
+    expect(onDisk.slice(0, 3)).toEqual(['0001_init', '0002_x_intelligence', '0003_scan_cursors']);
+    expect(rows.map((r) => r.migration_name)).toEqual(onDisk);
     expect(rows.every((r) => r.finished_at !== null && r.rolled_back_at === null)).toBe(true);
   });
 

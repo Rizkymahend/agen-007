@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { analyzeCandidate, isProjectSignal } from '@agen-007/analyzer';
 import type { Repositories, SessionResult } from '@agen-007/database';
 import type {
+  CandidateAnalysis,
   Logger,
   ScanSessionRecord,
   ScannerFilters,
@@ -34,6 +35,8 @@ export interface ScanDeps {
   logger: Logger;
   trigger: 'schedule' | 'manual';
   now?: () => number;
+  /** Called for each newly created candidate (e.g. to queue AI analysis). Errors are logged, not fatal. */
+  onCandidateCreated?: (candidateId: string, analysis: CandidateAnalysis) => Promise<void>;
 }
 
 type Counters = Omit<SessionResult, 'status' | 'error' | 'provider'>;
@@ -108,6 +111,8 @@ async function ingestWithCursor(
       now: run.now,
       fromMonitoredAccount,
       accountsSeen: run.accountsSeen,
+      onCandidateCreated: run.deps.onCandidateCreated,
+      logger: run.deps.logger,
     },
     batch,
     provider,
@@ -235,6 +240,8 @@ interface IngestContext {
   now: number;
   fromMonitoredAccount: boolean;
   accountsSeen: Set<string>;
+  onCandidateCreated?: ScanDeps['onCandidateCreated'];
+  logger: Logger;
 }
 
 async function ingestBatch(
@@ -292,14 +299,20 @@ async function ingestBatch(
     });
     if (!isProjectSignal(analysis)) continue;
 
-    const { isNew: created } = await repos.candidates.upsert({
+    const { id: candidateId, isNew: created } = await repos.candidates.upsert({
       postId: stored.id,
       accountId: account.id,
       sourceName: provider.name,
       scanSessionId: ctx.sessionId,
       analysis,
     });
-    if (created) counters.candidatesCreated += 1;
+    if (!created) continue;
+    counters.candidatesCreated += 1;
+    try {
+      await ctx.onCandidateCreated?.(candidateId, analysis);
+    } catch (error) {
+      ctx.logger.warn({ err: error, candidateId }, 'onCandidateCreated hook failed');
+    }
   }
 }
 

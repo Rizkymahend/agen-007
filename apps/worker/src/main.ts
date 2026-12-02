@@ -5,6 +5,7 @@ import { loadConfig, loadDotEnv } from '@agen-007/config';
 import { createPrismaRepositories } from '@agen-007/database';
 import { EVENTS, QUEUE_NAME, REDIS_KEYS, createLogger, type LogLevel } from '@agen-007/shared';
 import { ProviderRegistry, createProviders } from '@agen-007/x-connectors';
+import { setupAi } from './ai/setup.js';
 import { createProcessor } from './jobs.js';
 import { pruneOldLogs, recoverOnBoot } from './scanner/recovery.js';
 import { runScan } from './scanner/scan.js';
@@ -38,6 +39,7 @@ async function main(): Promise<void> {
   const registry = new ProviderRegistry(createProviders(config.x));
   logger.info({ providers: registry.snapshot().map((p) => p.name) }, 'x providers registered');
   const queue = new Queue(QUEUE_NAME, { connection });
+  const ai = setupAi(config, repos, queue, logger);
   const scheduler = createScanScheduler({ queue, redis: connection, repos, registry, logger });
 
   const publish = async (type: string, payload: unknown) => {
@@ -57,7 +59,13 @@ async function main(): Promise<void> {
   const scan = async (trigger: 'schedule' | 'manual') => {
     await scheduler.setScanning(true);
     try {
-      const session = await runScan({ repos, registry, logger, trigger });
+      const session = await runScan({
+        repos,
+        registry,
+        logger,
+        trigger,
+        onCandidateCreated: ai?.onCandidateCreated,
+      });
       await publish(EVENTS.scanner, session);
       const summary = `Scan ${session.status}: ${session.postsFetched} diambil, ${session.newPosts} baru, ${session.candidatesCreated} kandidat baru`;
       const failed = session.status === 'failed' || session.status === 'partial';
@@ -74,11 +82,15 @@ async function main(): Promise<void> {
 
   // Single concurrency: scans never overlap, which also keeps provider usage predictable.
   // autorun is off so no job starts before boot recovery has closed stale sessions.
-  const worker = new Worker(QUEUE_NAME, createProcessor(logger, { scan }), {
-    connection,
-    concurrency: 1,
-    autorun: false,
-  });
+  const worker = new Worker(
+    QUEUE_NAME,
+    createProcessor(logger, { scan, aiAnalyze: ai?.aiAnalyze }),
+    {
+      connection,
+      concurrency: 1,
+      autorun: false,
+    },
+  );
   worker.on('failed', (job, error) => logger.error({ jobId: job?.id, err: error }, 'job failed'));
   worker.on('error', (error) => logger.warn({ err: error.message }, 'worker error'));
 

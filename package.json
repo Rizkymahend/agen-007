@@ -14,12 +14,13 @@
     "packages/montra",
     "packages/x-connectors",
     "packages/analyzer",
+    "packages/ai",
     "apps/api",
     "apps/worker",
     "apps/web"
   ],
   "scripts": {
-    "build:packages": "tsc -b packages/shared packages/config packages/database packages/blockchain packages/montra packages/x-connectors packages/analyzer",
+    "build:packages": "tsc -b packages/shared packages/config packages/database packages/blockchain packages/montra packages/x-connectors packages/analyzer packages/ai",
     "build": "npm run db:generate && tsc -b apps/api apps/worker && npm run build -w @agen-007/web",
     "typecheck": "tsc -b apps/api apps/worker && npm run typecheck -w @agen-007/web",
     "dev:api": "npm run build:packages && npm run dev -w @agen-007/api",

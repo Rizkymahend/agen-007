@@ -717,3 +717,14 @@ a {
     grid-template-columns: 120px 1fr 28px;
   }
 }
+
+.neg {
+  color: var(--red);
+}
+.pos {
+  color: var(--green);
+}
+.detail h3 svg {
+  vertical-align: -2px;
+  color: var(--purple);
+}

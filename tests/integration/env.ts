@@ -21,6 +21,8 @@ export function integrationEnv(): { databaseUrl: string; redisUrl: string } {
 }
 
 const APP_TABLES = [
+  'ai_analyses',
+  'api_usage',
   'candidate_reviews',
   'candidates',
   'x_posts',

@@ -53,6 +53,11 @@ export const CANDIDATE_STATUS_LABEL: Record<string, string> = {
   reviewing: 'Ditinjau',
   accepted: 'Diterima',
   rejected: 'Ditolak',
+  analyzing: 'Dianalisis AI',
+  pending_review: 'Menunggu tinjauan',
+  duplicate: 'Duplikat',
+  unverified: 'Belum terverifikasi',
+  archived: 'Diarsipkan',
 };
 
 export const RECOMMENDATION_LABEL: Record<string, string> = {
@@ -73,3 +78,7 @@ export const DIMENSION_LABEL: Record<string, string> = {
 
 export const formatNumber = (n: number | null): string =>
   n === null ? '—' : n.toLocaleString('id-ID');
+
+/** Integer micro-USD to a display string (display only; never used for arithmetic). */
+export const formatUsdMicro = (micro: number): string =>
+  `$${(micro / 1_000_000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;

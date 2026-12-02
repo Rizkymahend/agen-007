@@ -8,6 +8,9 @@ import {
   type XPostRecord,
 } from '@agen-007/shared';
 import { dedupePrefix, dedupePrefixPattern } from '@agen-007/shared';
+import type { AiAnalysisRecord, AnalysisStatus, ClaudeAnalysis } from '@agen-007/ai';
+import { HUMAN_FINAL_STATUSES } from '@agen-007/shared';
+import { toAiView } from './ai-view.js';
 import { EXCERPT_LENGTH, type XRepositories } from './x-repositories.js';
 
 const FILTERS_ID = 1;
@@ -84,6 +87,25 @@ const toSummary = (c: CandidateRow): CandidateSummary => ({
   postExcerpt: c.post.text.slice(0, EXCERPT_LENGTH),
   provider: c.source.name,
   createdAt: c.createdAt.toISOString(),
+  aiStatus: c.aiStatus,
+  aiScore: c.aiScore,
+  aiRiskScore: c.aiRiskScore,
+  aiDecision: c.aiDecision,
+  authorizationStatus: c.authorizationStatus,
+});
+
+type AiRow = Prisma.AiAnalysisGetPayload<object>;
+const toAiRecord = (a: AiRow): AiAnalysisRecord => ({
+  id: a.id,
+  candidateId: a.candidateId,
+  cacheKey: a.cacheKey,
+  model: a.model,
+  promptVersion: a.promptVersion,
+  status: a.status as AnalysisStatus,
+  output: a.output as ClaudeAnalysis | null,
+  errors: a.errors,
+  costMicroUsd: a.costMicroUsd,
+  createdAt: a.createdAt.toISOString(),
 });
 
 export function createPrismaXRepositories(prisma: PrismaClient): XRepositories {
@@ -315,6 +337,7 @@ export function createPrismaXRepositories(prisma: PrismaClient): XRepositories {
             post: { include: POST_INCLUDE },
             source: true,
             reviews: { orderBy: { createdAt: 'desc' } },
+            aiAnalyses: { orderBy: { createdAt: 'desc' }, take: 1 },
           },
         });
         if (!row) return null;
@@ -330,6 +353,7 @@ export function createPrismaXRepositories(prisma: PrismaClient): XRepositories {
             url: row.post.url,
           },
           reviews: row.reviews.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
+          aiAnalysis: toAiView(row.aiAnalyses[0] ? toAiRecord(row.aiAnalyses[0]) : null),
         };
       },
       async upsert({ postId, accountId, sourceName, scanSessionId, analysis }) {
@@ -381,6 +405,68 @@ export function createPrismaXRepositories(prisma: PrismaClient): XRepositories {
           select: { accountId: true },
         });
         return rows.length;
+      },
+      async applyAiResult(id, update) {
+        const { status, ...ai } = update;
+        const { count } = await prisma.candidate.updateMany({
+          where: { id },
+          data: { ...ai, aiAnalyzedAt: new Date() },
+        });
+        if (count === 0) return false;
+        if (status) {
+          // Never overwrite a decision a human has already made.
+          await prisma.candidate.updateMany({
+            where: { id, status: { notIn: [...HUMAN_FINAL_STATUSES] } },
+            data: { status },
+          });
+        }
+        return true;
+      },
+    },
+    ai: {
+      async findCompletedByCacheKey(cacheKey) {
+        const row = await prisma.aiAnalysis.findUnique({ where: { cacheKey } });
+        return row && row.status === 'completed' ? toAiRecord(row) : null;
+      },
+      async saveAnalysis(record) {
+        const row = await prisma.aiAnalysis.create({
+          data: {
+            ...record,
+            output:
+              record.output === null ? Prisma.DbNull : (record.output as Prisma.InputJsonValue),
+          },
+        });
+        return toAiRecord(row);
+      },
+      async recordUsage(entry) {
+        await prisma.apiUsage.create({ data: { ...entry } });
+      },
+      async spentMicroUsdSince(since) {
+        const { _sum } = await prisma.apiUsage.aggregate({
+          where: { createdAt: { gte: since } },
+          _sum: { costMicroUsd: true },
+        });
+        return _sum.costMicroUsd ?? 0;
+      },
+      async usageSince(since) {
+        const { _sum, _count } = await prisma.apiUsage.aggregate({
+          where: { createdAt: { gte: since } },
+          _sum: { costMicroUsd: true, inputTokens: true, outputTokens: true },
+          _count: { _all: true },
+        });
+        return {
+          calls: _count._all,
+          inputTokens: _sum.inputTokens ?? 0,
+          outputTokens: _sum.outputTokens ?? 0,
+          costMicroUsd: _sum.costMicroUsd ?? 0,
+        };
+      },
+      async latestForCandidate(candidateId) {
+        const row = await prisma.aiAnalysis.findFirst({
+          where: { candidateId },
+          orderBy: { createdAt: 'desc' },
+        });
+        return row ? toAiRecord(row) : null;
       },
     },
   };

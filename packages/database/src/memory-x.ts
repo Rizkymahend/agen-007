@@ -13,6 +13,10 @@ import {
   type XSourceRecord,
 } from '@agen-007/shared';
 import { dedupePrefix } from '@agen-007/shared';
+import type { AiAnalysisRecord, AiUsageEntry } from '@agen-007/ai';
+import { HUMAN_FINAL_STATUSES } from '@agen-007/shared';
+import { DuplicateError } from './repositories.js';
+import { toAiView } from './ai-view.js';
 import { EXCERPT_LENGTH, type XRepositories } from './x-repositories.js';
 
 interface CandidateRow {
@@ -24,6 +28,11 @@ interface CandidateRow {
   analysis: CandidateAnalysis;
   status: CandidateStatus;
   createdAt: string;
+  aiStatus: string | null;
+  aiScore: number | null;
+  aiRiskScore: number | null;
+  aiDecision: string | null;
+  authorizationStatus: string;
 }
 
 /** In-memory X repositories for tests. Starts empty. */
@@ -36,6 +45,13 @@ export function createMemoryXRepositories(): XRepositories {
   let candidates: CandidateRow[] = [];
   let reviews: CandidateReviewRecord[] = [];
   let cursors = new Map<string, string>();
+  let aiAnalyses: AiAnalysisRecord[] = [];
+  let aiUsage: Array<AiUsageEntry & { createdAt: string }> = [];
+
+  const latestAi = (candidateId: string) =>
+    aiAnalyses
+      .filter((a) => a.candidateId === candidateId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
 
   const summarize = (c: CandidateRow): CandidateSummary => {
     const account = accounts.find((a) => a.id === c.accountId)!;
@@ -53,6 +69,11 @@ export function createMemoryXRepositories(): XRepositories {
       postExcerpt: post.text.slice(0, EXCERPT_LENGTH),
       provider: c.sourceName,
       createdAt: c.createdAt,
+      aiStatus: c.aiStatus,
+      aiScore: c.aiScore,
+      aiRiskScore: c.aiRiskScore,
+      aiDecision: c.aiDecision,
+      authorizationStatus: c.authorizationStatus,
     };
   };
 
@@ -209,6 +230,7 @@ export function createMemoryXRepositories(): XRepositories {
           reviews: reviews
             .filter((r) => r.candidateId === id)
             .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+          aiAnalysis: toAiView(latestAi(id)),
         };
         return detail;
       },
@@ -225,6 +247,11 @@ export function createMemoryXRepositories(): XRepositories {
           ...input,
           status: 'new',
           createdAt: new Date().toISOString(),
+          aiStatus: null,
+          aiScore: null,
+          aiRiskScore: null,
+          aiDecision: null,
+          authorizationStatus: 'unverified',
         };
         candidates = [...candidates, row];
         return { id: row.id, isNew: true };
@@ -253,6 +280,49 @@ export function createMemoryXRepositories(): XRepositories {
             )
             .map((c) => c.accountId),
         ).size,
+      applyAiResult: async (id, update) => {
+        const row = candidates.find((c) => c.id === id);
+        if (!row) return false;
+        const { status, ...ai } = update;
+        const keepStatus = !status || HUMAN_FINAL_STATUSES.includes(row.status);
+        candidates = candidates.map((c) =>
+          c.id === id ? { ...c, ...ai, status: keepStatus ? c.status : status } : c,
+        );
+        return true;
+      },
+    },
+    ai: {
+      findCompletedByCacheKey: async (key) =>
+        aiAnalyses.find((a) => a.cacheKey === key && a.status === 'completed') ?? null,
+      saveAnalysis: async (record) => {
+        if (record.cacheKey && aiAnalyses.some((a) => a.cacheKey === record.cacheKey)) {
+          throw new DuplicateError('AI analysis cache key already stored');
+        }
+        const saved: AiAnalysisRecord = {
+          ...structuredClone(record),
+          id: randomUUID(),
+          createdAt: new Date().toISOString(),
+        };
+        aiAnalyses = [...aiAnalyses, saved];
+        return saved;
+      },
+      recordUsage: async (entry) => {
+        aiUsage = [...aiUsage, { ...entry, createdAt: new Date().toISOString() }];
+      },
+      spentMicroUsdSince: async (since) =>
+        aiUsage
+          .filter((u) => Date.parse(u.createdAt) >= since.getTime())
+          .reduce((sum, u) => sum + u.costMicroUsd, 0),
+      usageSince: async (since) => {
+        const rows = aiUsage.filter((u) => Date.parse(u.createdAt) >= since.getTime());
+        return {
+          calls: rows.length,
+          inputTokens: rows.reduce((s, u) => s + u.inputTokens, 0),
+          outputTokens: rows.reduce((s, u) => s + u.outputTokens, 0),
+          costMicroUsd: rows.reduce((s, u) => s + u.costMicroUsd, 0),
+        };
+      },
+      latestForCandidate: async (candidateId) => latestAi(candidateId),
     },
   };
 }

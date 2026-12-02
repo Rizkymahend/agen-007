@@ -12,6 +12,7 @@ import {
   formatNumber,
   shortAddress,
 } from '../lib/format';
+import { AiAnalysisSection } from '../components/AiAnalysisSection';
 import { Empty, ErrorNote, PageHeader, Panel, RiskBadge } from '../components/ui';
 
 const PAGE_SIZE = 25;
@@ -93,6 +94,7 @@ export function Candidates() {
                   <th>Akun</th>
                   <th>Skor</th>
                   <th>Risiko</th>
+                  <th>AI</th>
                   <th>Status</th>
                   <th>Sumber</th>
                 </tr>
@@ -113,6 +115,11 @@ export function Candidates() {
                     <td>{c.score}</td>
                     <td>
                       <RiskBadge level={c.riskLevel} />
+                    </td>
+                    <td className="small">
+                      {c.aiScore !== null
+                        ? `${c.aiScore} / risiko ${c.aiRiskScore}`
+                        : (c.aiStatus ?? '—')}
                     </td>
                     <td>{CANDIDATE_STATUS_LABEL[c.status]}</td>
                     <td className="mono small">{c.provider}</td>
@@ -193,6 +200,8 @@ function CandidateDetailPanel({ id, onReviewed }: { id: string; onReviewed: () =
             Penilaian otomatis ({d.analysis.analyzerVersion}) hanya informasi. Keputusan tetap di
             tanganmu dan tidak ada transaksi yang dijalankan dari sini.
           </p>
+
+          <AiAnalysisSection detail={d} onQueued={detail.reload} />
 
           <h3>Indikator Risiko</h3>
           {d.analysis.indicators.length === 0 && <p className="muted">Tidak ada indikator.</p>}
@@ -294,6 +303,9 @@ function CandidateDetailPanel({ id, onReviewed }: { id: string; onReviewed: () =
               </button>
               <button type="button" className="btn danger" onClick={() => review('rejected')}>
                 Tolak
+              </button>
+              <button type="button" className="btn" onClick={() => review('archived')}>
+                Arsipkan
               </button>
             </div>
           </form>

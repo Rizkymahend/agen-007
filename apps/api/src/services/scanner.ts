@@ -10,6 +10,8 @@ export interface ScannerService {
   status(): Promise<ScannerStatus>;
   /** Queues a manual scan. At most one per minute; returns false when one is already queued. */
   trigger(): Promise<{ queued: boolean }>;
+  /** Queues an AI analysis for one candidate (deduplicated per candidate per minute). */
+  analyzeCandidate(candidateId: string): Promise<{ queued: boolean }>;
 }
 
 export class ScannerUnavailableError extends Error {
@@ -50,6 +52,23 @@ export function createScannerService(
         JOB_NAMES.scan,
         { trigger: 'manual' },
         { jobId, removeOnComplete: JOB_RETENTION, removeOnFail: JOB_RETENTION },
+      );
+      return { queued: true };
+    },
+    async analyzeCandidate(candidateId) {
+      if (redis.status !== 'ready') throw new ScannerUnavailableError('Redis tidak tersedia');
+      const jobId = `ai-manual-${candidateId}-${Math.floor(Date.now() / MANUAL_SCAN_WINDOW_MS)}`;
+      if (await queue.getJob(jobId)) return { queued: false };
+      await queue.add(
+        JOB_NAMES.aiAnalyze,
+        { candidateId },
+        {
+          jobId,
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 30_000 },
+          removeOnComplete: JOB_RETENTION,
+          removeOnFail: JOB_RETENTION,
+        },
       );
       return { queued: true };
     },

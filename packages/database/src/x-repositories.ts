@@ -17,6 +17,8 @@ import type {
   XProfile,
   XSourceRecord,
 } from '@agen-007/shared';
+import type { CandidateStatus } from '@agen-007/shared';
+import type { AiAnalysisRecord, AiStore } from '@agen-007/ai';
 
 export interface SourceHealthInput {
   name: string;
@@ -98,5 +100,29 @@ export interface XRepositories {
     ): Promise<CandidateReviewRecord | null>;
     count(): Promise<number>;
     countByToken(tokenAddress: string, excludeAccountId: string): Promise<number>;
+    /**
+     * Stores the latest AI summary. `status` is applied only while the candidate is not in a
+     * human-final state (accepted/rejected/archived). Returns false if the candidate is missing.
+     */
+    applyAiResult(id: string, update: AiCandidateUpdate): Promise<boolean>;
   };
+  ai: AiStore & {
+    usageSince(since: Date): Promise<AiUsageSummary>;
+    latestForCandidate(candidateId: string): Promise<AiAnalysisRecord | null>;
+  };
+}
+
+export interface AiCandidateUpdate {
+  aiStatus: string;
+  aiScore: number | null;
+  aiRiskScore: number | null;
+  aiDecision: string | null;
+  status?: CandidateStatus;
+}
+
+export interface AiUsageSummary {
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  costMicroUsd: number;
 }

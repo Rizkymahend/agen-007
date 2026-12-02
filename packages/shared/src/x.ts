@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CandidateStatus } from './types.js';
+import { CANDIDATE_STATUSES, type CandidateStatus } from './types.js';
 
 export type ProviderKind = 'official' | 'third_party';
 export type ProviderStatus = 'up' | 'degraded' | 'down' | 'rate_limited' | 'disabled';
@@ -126,9 +126,14 @@ export interface CandidateSummary {
   postExcerpt: string;
   provider: string;
   createdAt: string;
+  aiStatus: string | null;
+  aiScore: number | null;
+  aiRiskScore: number | null;
+  aiDecision: string | null;
+  authorizationStatus: string;
 }
 
-export type ReviewDecision = 'reviewing' | 'accepted' | 'rejected';
+export type ReviewDecision = 'reviewing' | 'accepted' | 'rejected' | 'archived';
 
 export interface CandidateReviewRecord {
   id: string;
@@ -144,6 +149,19 @@ export interface CandidateDetail extends CandidateSummary {
   post: XPostRecord;
   source: SourceAttribution;
   reviews: CandidateReviewRecord[];
+  aiAnalysis: AiAnalysisView | null;
+}
+
+/** Latest stored Claude analysis for display. `output` follows the analyzer's JSON schema. */
+export interface AiAnalysisView {
+  id: string;
+  status: string;
+  model: string;
+  promptVersion: string;
+  output: Record<string, unknown> | null;
+  errors: string[];
+  costMicroUsd: number;
+  createdAt: string;
 }
 
 export type ScanStatus = 'running' | 'completed' | 'partial' | 'failed' | 'skipped';
@@ -240,7 +258,7 @@ export const candidateQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
   offset: z.coerce.number().int().min(0).default(0),
   q: z.string().trim().max(100).optional(),
-  status: z.enum(['new', 'reviewing', 'accepted', 'rejected']).optional(),
+  status: z.enum(CANDIDATE_STATUSES).optional(),
   risk: z.enum(RISK_LEVELS).optional(),
   minScore: z.coerce.number().min(0).max(100).optional(),
   sort: z.enum(['newest', 'score']).default('newest'),
@@ -250,7 +268,7 @@ export type CandidateQuery = z.infer<typeof candidateQuerySchema>;
 
 export const candidateReviewSchema = z
   .object({
-    decision: z.enum(['reviewing', 'accepted', 'rejected']),
+    decision: z.enum(['reviewing', 'accepted', 'rejected', 'archived']),
     note: z.string().trim().max(1000).default(''),
   })
   .strict();

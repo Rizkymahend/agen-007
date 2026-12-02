@@ -3,6 +3,7 @@ import { Filter, History, Play, PlugZap, Radar, Save } from 'lucide-react';
 import { send, type ScanSession, type ScannerFilters, type ScannerStatus } from '../lib/api';
 import { useResource, useSocketEvent } from '../lib/hooks';
 import { formatDate, formatNumber } from '../lib/format';
+import { AiStatusPanel } from '../components/AiStatusPanel';
 import { Empty, ErrorNote, PageHeader, Panel, StatusDot } from '../components/ui';
 
 const toList = (value: string) =>
@@ -114,6 +115,7 @@ export function Scanner() {
           ))}
         </Panel>
       </div>
+      <AiStatusPanel />
       <FiltersPanel />
       <Panel title="Riwayat Scan" icon={History}>
         <ErrorNote message={sessions.error} />

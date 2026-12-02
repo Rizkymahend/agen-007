@@ -20,6 +20,9 @@
     },
     {
       "path": "../../packages/analyzer"
+    },
+    {
+      "path": "../../packages/ai"
     }
   ]
 }

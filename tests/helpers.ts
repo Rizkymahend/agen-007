@@ -49,6 +49,7 @@ export function buildTestApp(overrides: Partial<AppDeps> = {}) {
         providers: [],
       }),
       trigger: async () => ({ queued: true }),
+      analyzeCandidate: async () => ({ queued: true }),
     },
     startedAt: Date.now(),
     ...overrides,

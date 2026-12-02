@@ -19,6 +19,11 @@ enum CandidateStatus {
   reviewing
   accepted
   rejected
+  analyzing
+  pending_review
+  duplicate
+  unverified
+  archived
 }
 
 enum XProviderKind {
@@ -53,6 +58,7 @@ enum ReviewDecision {
   reviewing
   accepted
   rejected
+  archived
 }
 
 enum TxStatus {
@@ -182,26 +188,35 @@ model XPost {
 }
 
 model Candidate {
-  id             String            @id @default(uuid())
-  postId         String            @unique
-  post           XPost             @relation(fields: [postId], references: [id])
-  accountId      String
-  account        XAccount          @relation(fields: [accountId], references: [id])
-  sourceId       String
-  source         XSource           @relation(fields: [sourceId], references: [id])
-  scanSessionId  String?
-  scanSession    ScanSession?      @relation(fields: [scanSessionId], references: [id])
-  projectName    String?
-  tokenAddress   String?
-  score          Float
-  riskLevel      RiskLevel
-  recommendation String
+  id                  String            @id @default(uuid())
+  postId              String            @unique
+  post                XPost             @relation(fields: [postId], references: [id])
+  accountId           String
+  account             XAccount          @relation(fields: [accountId], references: [id])
+  sourceId            String
+  source              XSource           @relation(fields: [sourceId], references: [id])
+  scanSessionId       String?
+  scanSession         ScanSession?      @relation(fields: [scanSessionId], references: [id])
+  projectName         String?
+  tokenAddress        String?
+  score               Float
+  riskLevel           RiskLevel
+  recommendation      String
   /// Full structured analyzer output. Informational only - never triggers transactions.
-  analysis       Json
-  status         CandidateStatus   @default(new)
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
-  reviews        CandidateReview[]
+  analysis            Json
+  status              CandidateStatus   @default(new)
+  /// Latest Claude analysis summary (informational; never authorizes anything).
+  aiStatus            String?
+  aiScore             Int?
+  aiRiskScore         Int?
+  aiDecision          String?
+  aiAnalyzedAt        DateTime?
+  /// Ownership/launch authorization is verified by a human, never by AI.
+  authorizationStatus String            @default("unverified")
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  reviews             CandidateReview[]
+  aiAnalyses          AiAnalysis[]
 
   @@index([status, createdAt])
   @@index([score])
@@ -268,4 +283,41 @@ model ScanCursor {
   updatedAt DateTime @updatedAt
 
   @@map("scan_cursors")
+}
+
+/// One Claude analysis attempt. cacheKey is set only for valid (cacheable) results.
+model AiAnalysis {
+  id            String    @id @default(uuid())
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  cacheKey      String?   @unique
+  model         String
+  promptVersion String
+  status        String
+  output        Json?
+  errors        String[]
+  costMicroUsd  Int
+  createdAt     DateTime  @default(now())
+
+  @@index([candidateId, createdAt])
+  @@map("ai_analyses")
+}
+
+/// Token usage and cost per external AI/API call, in integer micro-USD.
+model ApiUsage {
+  id               String   @id @default(uuid())
+  provider         String
+  model            String
+  kind             String
+  candidateId      String?
+  inputTokens      Int
+  outputTokens     Int
+  cacheReadTokens  Int      @default(0)
+  cacheWriteTokens Int      @default(0)
+  costMicroUsd     Int
+  status           String
+  createdAt        DateTime @default(now())
+
+  @@index([provider, createdAt])
+  @@map("api_usage")
 }

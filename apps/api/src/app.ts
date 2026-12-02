@@ -5,6 +5,7 @@ import { AppError, fail } from '@agen-007/shared';
 import type { AppDeps } from './deps.js';
 import { csrfGuard, loopbackHostGuard, requireAuth } from './middleware/security.js';
 import { agentRouter } from './routes/agent.js';
+import { aiRouter } from './routes/ai.js';
 import { authRouter } from './routes/auth.js';
 import { candidatesRouter, scannerRouter } from './routes/scanner.js';
 import { healthRouter, integrationsRouter } from './routes/system.js';
@@ -42,6 +43,7 @@ export function createApp(deps: AppDeps): express.Express {
   api.use(walletsRouter(deps));
   api.use(scannerRouter(deps));
   api.use(candidatesRouter(deps));
+  api.use(aiRouter(deps));
   app.use('/api', api);
 
   app.use((_req, _res, next) => next(new AppError(404, 'NOT_FOUND', 'Endpoint tidak ditemukan')));

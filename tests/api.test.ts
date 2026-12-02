@@ -292,6 +292,9 @@ describe('scanner and candidates', () => {
         trigger: async () => {
           throw new ScannerUnavailableError('down');
         },
+        analyzeCandidate: async () => {
+          throw new ScannerUnavailableError('down');
+        },
       },
     });
     const cookie = await login(app);

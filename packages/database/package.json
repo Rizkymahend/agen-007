@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@agen-007/shared": "0.1.0",
-    "@prisma/client": "^6.2.1"
+    "@prisma/client": "^6.2.1",
+    "@agen-007/ai": "0.1.0"
   }
 }

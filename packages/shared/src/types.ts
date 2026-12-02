@@ -44,7 +44,25 @@ export interface LogEntry {
   createdAt: string;
 }
 
-export type CandidateStatus = 'new' | 'reviewing' | 'accepted' | 'rejected';
+export const CANDIDATE_STATUSES = [
+  'new',
+  'analyzing',
+  'pending_review',
+  'reviewing',
+  'accepted',
+  'rejected',
+  'duplicate',
+  'unverified',
+  'archived',
+] as const;
+export type CandidateStatus = (typeof CANDIDATE_STATUSES)[number];
+
+/** Statuses only a human sets; automation (AI, scanner) never overwrites them. */
+export const HUMAN_FINAL_STATUSES: readonly CandidateStatus[] = [
+  'accepted',
+  'rejected',
+  'archived',
+];
 
 export type TxStatus = 'pending' | 'confirmed' | 'failed';
 
@@ -83,6 +101,7 @@ export const QUEUE_NAME = 'agen-007-tasks';
 export const JOB_NAMES = {
   ping: 'system:ping',
   scan: 'x:scan',
+  aiAnalyze: 'ai:analyze',
 } as const;
 
 export const SCAN_SCHEDULER_ID = 'x-scan-schedule';
