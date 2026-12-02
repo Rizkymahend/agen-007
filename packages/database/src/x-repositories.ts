@@ -58,6 +58,9 @@ export interface CandidateInput {
 }
 
 export const EXCERPT_LENGTH = 160;
+/** A URL or bare domain in a profile bio counts as having a website. */
+export const HAS_LINK =
+  /https?:\/\/|\b[a-z0-9-]+\.(?:com|xyz|io|app|fi|org|net|dev|finance|money|trade)\b/i;
 
 /** Persistence for the X Intelligence engine (scanner, accounts, posts, candidates). */
 export interface XRepositories {

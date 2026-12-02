@@ -123,6 +123,11 @@ export interface CandidateSummary {
   status: CandidateStatus;
   accountUsername: string;
   accountFollowers: number | null;
+  accountFollowing: number | null;
+  accountPostCount: number | null;
+  accountCreatedAt: string | null;
+  /** True when the profile bio contains a link (website). */
+  accountHasLink: boolean;
   postExcerpt: string;
   provider: string;
   createdAt: string;

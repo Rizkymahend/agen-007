@@ -11,7 +11,7 @@ import { dedupePrefix, dedupePrefixPattern } from '@agen-007/shared';
 import type { AiAnalysisRecord, AnalysisStatus, ClaudeAnalysis } from '@agen-007/ai';
 import { HUMAN_FINAL_STATUSES } from '@agen-007/shared';
 import { toAiView } from './ai-view.js';
-import { EXCERPT_LENGTH, type XRepositories } from './x-repositories.js';
+import { EXCERPT_LENGTH, HAS_LINK, type XRepositories } from './x-repositories.js';
 
 const FILTERS_ID = 1;
 const DEDUPE_SHORTLIST_LIMIT = 200;
@@ -84,6 +84,10 @@ const toSummary = (c: CandidateRow): CandidateSummary => ({
   status: c.status,
   accountUsername: c.account.username,
   accountFollowers: c.account.followers,
+  accountFollowing: c.account.following,
+  accountPostCount: c.account.postCount,
+  accountCreatedAt: iso(c.account.accountCreatedAt),
+  accountHasLink: HAS_LINK.test(c.account.description),
   postExcerpt: c.post.text.slice(0, EXCERPT_LENGTH),
   provider: c.source.name,
   createdAt: c.createdAt.toISOString(),

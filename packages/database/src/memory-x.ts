@@ -17,7 +17,7 @@ import type { AiAnalysisRecord, AiUsageEntry } from '@agen-007/ai';
 import { HUMAN_FINAL_STATUSES } from '@agen-007/shared';
 import { DuplicateError } from './repositories.js';
 import { toAiView } from './ai-view.js';
-import { EXCERPT_LENGTH, type XRepositories } from './x-repositories.js';
+import { EXCERPT_LENGTH, HAS_LINK, type XRepositories } from './x-repositories.js';
 
 interface CandidateRow {
   id: string;
@@ -66,6 +66,10 @@ export function createMemoryXRepositories(): XRepositories {
       status: c.status,
       accountUsername: account.username,
       accountFollowers: account.followers,
+      accountFollowing: account.following,
+      accountPostCount: account.postCount,
+      accountCreatedAt: account.accountCreatedAt,
+      accountHasLink: HAS_LINK.test(account.description),
       postExcerpt: post.text.slice(0, EXCERPT_LENGTH),
       provider: c.sourceName,
       createdAt: c.createdAt,
