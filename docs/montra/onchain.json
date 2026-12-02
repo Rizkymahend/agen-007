@@ -1,0 +1,730 @@
+{
+  "startedAt": "2026-12-01T23:48:41.842Z",
+  "rpc": "https://rpc.montraxyz.com",
+  "calls": [
+    {
+      "label": "chainId",
+      "at": "2026-12-01T23:48:41.843Z",
+      "request": {
+        "method": "eth_chainId",
+        "params": []
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::hk9vx-1796168922551-f51b70d2f8be"
+        }
+      }
+    },
+    {
+      "label": "block",
+      "at": "2026-12-01T23:48:42.642Z",
+      "request": {
+        "method": "eth_blockNumber",
+        "params": []
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::s77dk-1796168922644-087c47776815"
+        }
+      }
+    },
+    {
+      "label": "client",
+      "at": "2026-12-01T23:48:42.707Z",
+      "request": {
+        "method": "web3_clientVersion",
+        "params": []
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::mxmqf-1796168922700-501135f1352c"
+        }
+      }
+    },
+    {
+      "label": "code:registry",
+      "at": "2026-12-01T23:48:42.762Z",
+      "request": {
+        "method": "eth_getCode",
+        "params": ["0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7", "latest"]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::zj7wn-1796168922774-f67777596827"
+        }
+      }
+    },
+    {
+      "label": "get:factory:ascii",
+      "at": "2026-12-01T23:48:42.887Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0666163746f727900000000000000000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::zj7wn-1796168922890-faa06fb1d1b8"
+        }
+      }
+    },
+    {
+      "label": "get:factory:keccak",
+      "at": "2026-12-01T23:48:42.959Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0e366a98476020cb9ff8cc566d0cdeac414e546d2e7ede445f4e7032a4272c771"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::kqmnm-1796168922948-78f154faf6f3"
+        }
+      }
+    },
+    {
+      "label": "get:router:ascii",
+      "at": "2026-12-01T23:48:43.147Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0726f757465720000000000000000000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::lpc4t-1796168923140-71d4865cd771"
+        }
+      }
+    },
+    {
+      "label": "get:router:keccak",
+      "at": "2026-12-01T23:48:43.396Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac05f6d4e9bb70c9d2aa50e18560b4cdd1b23b30d62b60873d5f23b103e5d7d0185"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::lvn2g-1796168923384-717a37b8426d"
+        }
+      }
+    },
+    {
+      "label": "get:lens:ascii",
+      "at": "2026-12-01T23:48:43.433Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac06c656e7300000000000000000000000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::7958l-1796168923433-16485a4a8fb2"
+        }
+      }
+    },
+    {
+      "label": "get:lens:keccak",
+      "at": "2026-12-01T23:48:43.580Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0c857440561749e551c2e0a039de1bf27231d22e7dbcf90a4b1a576a24e6354e3"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::zj7wn-1796168923570-9ea546c20c66"
+        }
+      }
+    },
+    {
+      "label": "get:quoteRegistry:ascii",
+      "at": "2026-12-01T23:48:43.627Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac071756f7465526567697374727900000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::zj7wn-1796168923654-e792589720e1"
+        }
+      }
+    },
+    {
+      "label": "get:quoteRegistry:keccak",
+      "at": "2026-12-01T23:48:43.843Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0f856cfbce27eb1b4f5a6c650c849671efcc892abe97fc686a70fc87d19678df7"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::zt5r4-1796168923860-8517abadadee"
+        }
+      }
+    },
+    {
+      "label": "get:protocolVault:ascii",
+      "at": "2026-12-01T23:48:43.986Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac070726f746f636f6c5661756c7400000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::dl422-1796168923974-e6878f8eaa7f"
+        }
+      }
+    },
+    {
+      "label": "get:protocolVault:keccak",
+      "at": "2026-12-01T23:48:44.025Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac08792c0f6cb451e85ad29fca3ea35e098e0ea6fb2a0b17d397e3a02230b3500bb"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::7958l-1796168924026-9d1cb63b4b61"
+        }
+      }
+    },
+    {
+      "label": "get:feeMarket:ascii",
+      "at": "2026-12-01T23:48:44.077Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac06665654d61726b65740000000000000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::r48g4-1796168924067-940c219149d7"
+        }
+      }
+    },
+    {
+      "label": "get:feeMarket:keccak",
+      "at": "2026-12-01T23:48:44.118Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac05af8f20dc7c7338e0b1c0907cf1c85d71b99f4ff4195079b518388f343b3fe42"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::2dwln-1796168924106-0d6a01d0b6d3"
+        }
+      }
+    },
+    {
+      "label": "get:routeFiller:ascii",
+      "at": "2026-12-01T23:48:44.181Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0726f75746546696c6c6572000000000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::qlvz8-1796168924168-03f099d0469b"
+        }
+      }
+    },
+    {
+      "label": "get:routeFiller:keccak",
+      "at": "2026-12-01T23:48:44.221Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac036093fa8fe498e30f78d154033c6b5c5000e8ce05b54e21b6f48256c1a089378"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::2dwln-1796168924208-d228f26a248c"
+        }
+      }
+    },
+    {
+      "label": "get:buybackFiller:ascii",
+      "at": "2026-12-01T23:48:44.364Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac06275796261636b46696c6c657200000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::zj7wn-1796168924358-ea36fc8ac7d9"
+        }
+      }
+    },
+    {
+      "label": "get:buybackFiller:keccak",
+      "at": "2026-12-01T23:48:44.412Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0484770546c2c3a9410bc357470451f5862a7680cccaf96da36b4172907d869b8"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::xdrfw-1796168924451-226720377d22"
+        }
+      }
+    },
+    {
+      "label": "get:poolManager:ascii",
+      "at": "2026-12-01T23:48:44.505Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0706f6f6c4d616e61676572000000000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::sjkkn-1796168924520-54036e00f642"
+        }
+      }
+    },
+    {
+      "label": "get:poolManager:keccak",
+      "at": "2026-12-01T23:48:44.578Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac00df2c135ce7901f4e97914bfd3a2ba0c73a3d215b06c2ce8f3c9916e0e99d5bb"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::5qk2z-1796168924567-6fdbfe0da3d7"
+        }
+      }
+    },
+    {
+      "label": "get:custodian:ascii",
+      "at": "2026-12-01T23:48:44.657Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0637573746f6469616e0000000000000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::sjkkn-1796168924645-660360d9b727"
+        }
+      }
+    },
+    {
+      "label": "get:custodian:keccak",
+      "at": "2026-12-01T23:48:44.791Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac07910ad37365bbe683fd8f86c0628fe6da9da366f7e8b3db028763efd0d0b7ecc"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::fnt9v-1796168924830-232560a41bda"
+        }
+      }
+    },
+    {
+      "label": "get:universalRouter:ascii",
+      "at": "2026-12-01T23:48:44.891Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0756e6976657273616c526f757465720000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::b8b25-1796168924893-93708d976922"
+        }
+      }
+    },
+    {
+      "label": "get:universalRouter:keccak",
+      "at": "2026-12-01T23:48:45.047Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0ad983cd1495de1dfc44e4a56ddb75ab508e2dc8f77aefc1d100226bdfff9ed52"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::ztp56-1796168925053-bd777b2aee51"
+        }
+      }
+    },
+    {
+      "label": "get:permit2:ascii",
+      "at": "2026-12-01T23:48:45.223Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac07065726d69743200000000000000000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::xqbjp-1796168925211-7aa7194f9b99"
+        }
+      }
+    },
+    {
+      "label": "get:permit2:keccak",
+      "at": "2026-12-01T23:48:45.323Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0c16f881b3dd0a1bf52965fa8de2adc6199cef183866d9a9b5b0ae9dc5897512f"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::vv2jp-1796168925315-242200b71bd6"
+        }
+      }
+    },
+    {
+      "label": "get:quoter:ascii",
+      "at": "2026-12-01T23:48:45.372Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac071756f7465720000000000000000000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::ckjzn-1796168925362-97f030e82d5b"
+        }
+      }
+    },
+    {
+      "label": "get:quoter:keccak",
+      "at": "2026-12-01T23:48:45.415Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0b5799fb611a9686d06c14bb2f57d08ffc2aa4db75ffdd3f24710315d78a008a1"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::kvqmc-1796168925439-deab48b9704d"
+        }
+      }
+    },
+    {
+      "label": "get:gatewayRouter:ascii",
+      "at": "2026-12-01T23:48:45.587Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac067617465776179526f7574657200000000000000000000000000000000000000"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::zj7wn-1796168925574-0e796c40c8ab"
+        }
+      }
+    },
+    {
+      "label": "get:gatewayRouter:keccak",
+      "at": "2026-12-01T23:48:45.636Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0x8eaa6ac0d677a031b2e0e79d7a738afcfd42346da69c3e806e69401a3ca49c2f9d7befb1"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::5qk2z-1796168925677-eac4fc78b682"
+        }
+      }
+    },
+    {
+      "label": "hooks",
+      "at": "2026-12-01T23:48:45.772Z",
+      "request": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7",
+            "data": "0xcd7033c4"
+          },
+          "latest"
+        ]
+      },
+      "http": 403,
+      "response": {
+        "error": {
+          "code": "403",
+          "message": "Forbidden",
+          "id": "sin1::6kxns-1796168925775-9f83278f8a1c"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "registryCode": null,
+    "getSelector": "8eaa6ac0",
+    "resolved": {
+      "factory": null,
+      "router": null,
+      "lens": null,
+      "quoteRegistry": null,
+      "protocolVault": null,
+      "feeMarket": null,
+      "routeFiller": null,
+      "buybackFiller": null,
+      "poolManager": null,
+      "custodian": null,
+      "universalRouter": null,
+      "permit2": null,
+      "quoter": null,
+      "gatewayRouter": null
+    },
+    "hooksRaw": null
+  },
+  "finishedAt": "2026-12-01T23:48:45.826Z"
+}

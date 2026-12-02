@@ -1,0 +1,16 @@
+# Sources: https://montraxyz.com/docs/reference (verbatim part), /docs/build.md (via WebFetch)
+# Address: resolve via registry get("lens") — UNVERIFIED
+function tokenView(address token) view returns (PoolView)
+function poolView(hook, poolId)                                       # full signature NOT SEEN
+function seedPreview(address factory, uint256 configId, uint256 supply) view returns (int24 startTick, Seed seed)
+function graduationProgress(address hook, bytes32 poolId) view returns (uint256)
+function lpLineProgress(address hook, bytes32 poolId) view returns (uint256)
+function lpLineHeld(address hook, bytes32 poolId) view returns (uint256 held, uint256 hold)
+function feeBreakdown(address hook, bytes32 poolId) returns (uint24 total, uint24 lp, uint24 protocol, uint24 creator, uint256 effectiveTotal)
+function buyFeeSchedule(address hook, bytes32 poolId) view returns (uint24 startPips, uint24 endPips, uint40 startsAt, uint40 endsAt, uint24 nowPips)
+function creatorClaimable(address hook, bytes32 poolId) returns (uint256)
+function rewardView(address token, address holder) view returns (RewardView v)
+function earnedMany(address token, address[] holders) view returns (uint256[] amounts)
+# PoolView first fields (reference, in order): key, config, sqrtPriceX96, tick, poolLpFee, activeLiquidity, totalFee, lpFee, protocolFee,
+#   creatorFee, effectiveTotalFee, buyFee, buyEffectiveTotalFee, coreProtocolFeeZeroForOne, coreProtocolFeeOneForZero, pendingCreator, tab,
+#   harvestableQuote, harvestableToken, pendingProtocol, graduationProgressBps, lpLineProgressBps, lpLineHeldSeconds, lpLineHoldSeconds, ... (rest NOT SEEN; types NOT SEEN)

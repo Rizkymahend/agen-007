@@ -1,0 +1,14 @@
+# Sources: https://montraxyz.com/docs/reference (verbatim part), /docs/build.md, /docs/abis.json (partial, via WebFetch)
+# Address: resolve via registry get("factory") — UNVERIFIED (RPC 403, docs table client-rendered)
+function launch(LaunchParams p) payable returns (address token, PoolId poolId)   # selector 0x579ba2d5 (reference); ABI: tuple p, poolId bytes32
+  # LaunchParams (12 fields, order): string name, string symbol, string metadataURI, Profile profile, uint256 configId, uint256 supply,
+  #   bytes32 salt, address[] feeRecipients, uint16[] feeShares, uint256 firstBuyAmount, uint256 firstBuyMinOut, Permit permit
+  # Profile, Permit struct fields: NOT SEEN
+function configCount() view returns (uint256)
+function getConfig(uint256 id) view returns (LaunchConfig cfg)      # LaunchConfig fields: NOT SEEN
+function getModuleSet(uint256 id) view returns (ModuleSet mods)     # ModuleSet fields: NOT SEEN
+function launchFee() view returns (uint256)
+function launchEnabled() view returns (bool)
+function predictTokenAddress(address sender, bytes32 salt, uint256 configId) view returns (address)
+function deploySplitter(uint256 moduleSetId, bytes32 poolId, bytes32 salt, address[] recipients, uint16[] shares) returns (address)
+# Events: see events.signatures.txt (Factory section)

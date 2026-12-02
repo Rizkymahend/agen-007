@@ -1,0 +1,7 @@
+# Sources: https://montraxyz.com/docs/build.md, /docs/reference (via WebFetch)
+# Address: resolve via registry get("router") — UNVERIFIED
+function quoteExactIn(PoolKey key, bool zeroForOne, uint128 amountIn) returns (uint256)
+function swapExactIn((PoolKey key, bool zeroForOne, uint128 amountIn, uint128 minAmountOut, address recipient, uint256 deadline) s) payable returns (uint256 amountOut)
+event Swapped(bytes32 indexed poolId, address indexed sender, address indexed recipient, bool zeroForOne, uint256 amountIn, uint256 amountOut)
+# PoolKey: address currency0, address currency1, uint24 fee (0x800000 dynamic), int24 tickSpacing (200 per build), address hooks
+# LaunchHook (address via registry hooks()): poolKey(bytes32 poolId), poolConfig(poolId) (.totalFeePips), currentBuyFeeRate(poolId); full signatures NOT SEEN

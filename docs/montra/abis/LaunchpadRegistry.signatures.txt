@@ -1,0 +1,32 @@
+# Source: https://montraxyz.com/docs/abis/LaunchpadRegistry.json (HTTP 200 via WebFetch, 3,529 chars; listed by the tool, NOT byte-copied)
+# Address (docs/build, docs/contracts): 0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7  — on-chain UNVERIFIED (RPC 403)
+function acceptOwnership() nonpayable
+function addHook(address hook) nonpayable
+function BUYBACK_FILLER() view returns (bytes32)
+function CUSTODIAN() view returns (bytes32)
+function FACTORY() view returns (bytes32)
+function FEE_MARKET() view returns (bytes32)
+function get(bytes32 key) view returns (address)
+function hooks() view returns (address[])
+function isKnownHook(address) view returns (bool)
+function LENS() view returns (bytes32)
+function owner() view returns (address)
+function pendingOwner() view returns (address)
+function POOL_MANAGER() view returns (bytes32)
+function PROTOCOL_VAULT() view returns (bytes32)
+function QUOTE_REGISTRY() view returns (bytes32)
+function renounceOwnership() pure
+function ROUTE_FILLER() view returns (bytes32)
+function ROUTER() view returns (bytes32)
+function set(bytes32 key, address value) nonpayable
+function transferOwnership(address newOwner) nonpayable
+event AddressSet(bytes32 indexed key, address indexed previous, address indexed current)
+event HookAdded(address indexed hook)
+event OwnershipTransferred(...)        # params not reported
+event OwnershipTransferStarted(...)    # params not reported
+error HookAlreadyKnown(address hook)
+error OwnableInvalidOwner(address owner)
+error OwnableUnauthorizedAccount(address account)
+error OwnershipCannotBeRenounced()
+error ZeroAddress()
+# Key encoding (docs/build): key = ASCII right-padded to 32 bytes; unset key returns zero address.
