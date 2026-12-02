@@ -17,6 +17,8 @@ export default defineConfig({
       '@agen-007/analyzer': pkg('analyzer'),
       '@agen-007/ai': pkg('ai'),
       '@agen-007/accounting': pkg('accounting'),
+      '@agen-007/risk': pkg('risk'),
+      '@agen-007/notify': pkg('notify'),
     },
   },
   test: {

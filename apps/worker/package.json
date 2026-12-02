@@ -17,6 +17,7 @@
     "ioredis": "^5.4.2",
     "@agen-007/x-connectors": "0.1.0",
     "@agen-007/analyzer": "0.1.0",
-    "@agen-007/ai": "0.1.0"
+    "@agen-007/ai": "0.1.0",
+    "@agen-007/notify": "0.1.0"
   }
 }

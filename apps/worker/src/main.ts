@@ -9,10 +9,12 @@ import {
   REDIS_KEYS,
   createLogger,
   watchStopFile,
+  type CandidateAnalysis,
   type LogLevel,
 } from '@agen-007/shared';
 import { ProviderRegistry, createProviders } from '@agen-007/x-connectors';
 import { setupAi } from './ai/setup.js';
+import { setupNotifications } from './notify.js';
 import { createProcessor } from './jobs.js';
 import { pruneOldLogs, recoverOnBoot } from './scanner/recovery.js';
 import { runScan } from './scanner/scan.js';
@@ -49,6 +51,11 @@ async function main(): Promise<void> {
   logger.info({ providers: registry.snapshot().map((p) => p.name) }, 'x providers registered');
   const queue = new Queue(QUEUE_NAME, { connection });
   const ai = setupAi(config, repos, queue, logger);
+  const notify = setupNotifications(config, repos, logger);
+  const onCandidateCreated = async (id: string, analysis: CandidateAnalysis) => {
+    await ai?.onCandidateCreated(id, analysis);
+    await notify.onCandidateCreated(id, analysis);
+  };
   const scheduler = createScanScheduler({ queue, redis: connection, repos, registry, logger });
 
   const publish = async (type: string, payload: unknown) => {
@@ -73,9 +80,10 @@ async function main(): Promise<void> {
         registry,
         logger,
         trigger,
-        onCandidateCreated: ai?.onCandidateCreated,
+        onCandidateCreated,
       });
       await publish(EVENTS.scanner, session);
+      await notify.onScanFinished(session);
       const summary = `Scan ${session.status}: ${session.postsFetched} diambil, ${session.newPosts} baru, ${session.candidatesCreated} kandidat baru`;
       const failed = session.status === 'failed' || session.status === 'partial';
       await record(summary, failed ? 'warn' : 'info', {

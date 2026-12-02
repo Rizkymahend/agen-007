@@ -69,6 +69,8 @@ const envSchema = z.object({
   ANTHROPIC_PRICE_INPUT_PER_MTOK: optionalPositiveNumber,
   ANTHROPIC_PRICE_OUTPUT_PER_MTOK: optionalPositiveNumber,
   AI_MIN_RULE_SCORE: z.coerce.number().int().min(0).max(100).default(35),
+  TELEGRAM_BOT_TOKEN: optionalString,
+  TELEGRAM_CHAT_ID: optionalString,
 });
 
 /** Parses a decimal USD string into integer micro-USD without floating point. */
@@ -88,6 +90,7 @@ export interface AppConfig {
   redisUrl: string;
   chain: { rpcUrl: string | null; chainId: number | null };
   montra: { factoryAddress: string | null };
+  telegram: { botToken: string | null; chatId: string | null };
   ai: {
     /** True when an API key is present AND a daily budget is set. The key itself is not kept here. */
     enabled: boolean;
@@ -151,6 +154,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Readonly<AppConfig> {
     redisUrl: e.REDIS_URL,
     chain: { rpcUrl: e.RPC_URL, chainId },
     montra: { factoryAddress: e.MONTRA_FACTORY_ADDRESS },
+    telegram: { botToken: e.TELEGRAM_BOT_TOKEN, chatId: e.TELEGRAM_CHAT_ID },
     ai: {
       enabled: Boolean(e.ANTHROPIC_API_KEY) && usdToMicro(e.ANTHROPIC_DAILY_BUDGET_USD) > 0,
       apiKeyPresent: Boolean(e.ANTHROPIC_API_KEY),
